@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manish Bavne | Creative Graphic & Web Designer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Animate On Scroll Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Three.js Library for 3D elements -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Custom styles for modern elements and animations */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #e5e7eb;
+        }
+
+        /* Hide default cursor */
+        body, a, button, [data-project-id] {
+            cursor: none;
+        }
+
+        /* Custom Cursor Styling */
+        .custom-cursor-dot,
+        .custom-cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        .custom-cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #a78bfa; /* Violet */
+        }
+
+        .custom-cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #a78bfa;
+            transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* Cursor Hover State */
+        .custom-cursor-outline.hover {
+            width: 60px;
+            height: 60px;
+            border-color: #ffffff;
+        }
+        .custom-cursor-outline.link-hover {
+            width: 25px;
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-color: transparent;
+        }
+
+
+        /* Animated Gradient Background for Hero Section */
+        .animated-gradient {
+            background: linear-gradient(-45deg, #1e0033, #3d1c5a, #00404d, #002633);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism effect for the navbar */
+        .glass-nav {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Custom styling for form inputs */
+        .form-input, .form-select {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        .form-input:focus, .form-select:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #a78bfa; /* A nice violet accent */
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+            outline: none;
+        }
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: '▼';
+            font-size: 0.8rem;
+            color: #a78bfa;
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+
+        /* Styling for the portfolio item overlay */
+        .portfolio-overlay {
+            background: rgba(0, 0, 0, 0.7);
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        /* Active Nav Link Style */
+        .nav-link.active {
+            color: #a78bfa;
+            position: relative;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #a78bfa;
+        }
+
+        /* 3D Canvas Styling */
+        #hero-canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Behind hero text, above gradient */
+        }
+
+        /* Process Timeline Styling */
+        .timeline-container {
+            position: relative;
+            padding: 2rem 0;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .timeline-progress {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 0; /* Initially 0, will be animated with JS */
+            background-color: #a78bfa;
+            transition: height 0.3s ease-out;
+        }
+        .timeline-item {
+            position: relative;
+            width: 50%;
+            padding: 1rem 2rem;
+            opacity: 0.5;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .timeline-item.active {
+            opacity: 1;
+        }
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            text-align: right;
+        }
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            text-align: left;
+        }
+        .timeline-dot {
+            position: absolute;
+            top: 1.5rem;
+            width: 20px;
+            height: 20px;
+            background-color: #0a0a0a;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: all 0.5s ease-in-out;
+        }
+        .timeline-item.active .timeline-dot {
+             background-color: #a78bfa;
+             border-color: #a78bfa;
+             transform: scale(1.2);
+        }
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -10px;
+            transform: translateX(50%);
+        }
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -10px;
+            transform: translateX(-50%);
+        }
+
+        /* Hero Button Styling */
+        #hero-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        #hero-button.energized {
+            box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.7), 0 0 30px 10px rgba(167, 139, 250, 0.5);
+        }
+
+        /* Back to Top Button */
+        #back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(167, 139, 250, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        #back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* AI Chat Buddy Styling */
+        #chat-buddy-container {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 1000;
+        }
+        #chat-buddy {
+            width: 80px;
+            height: 80px;
+            transition: transform 0.3s ease;
+            animation: float 4s ease-in-out infinite;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        #chat-buddy:hover {
+            transform: scale(1.1);
+            animation-play-state: paused;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* AI Chat Overlay Styling */
+        #chat-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #chat-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        #chat-window {
+            width: 90%;
+            max-width: 800px;
+            height: 80vh;
+            background: #111827;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        #chat-overlay.visible #chat-window {
+            transform: scale(1);
+        }
+        #chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chat-message {
+            padding: 0.75rem 1.25rem;
+            border-radius: 1rem;
+            max-width: 75%;
+            line-height: 1.6;
+        }
+        .user-message {
+            background-color: #a78bfa;
+            color: #111827;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+        .ai-message {
+            background-color: #374151;
+            color: #e5e7eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+        #chat-input-container {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 1rem;
+        }
+        #chat-input {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+            padding: 0.75rem 1.25rem;
+            color: white;
+            outline: none;
+        }
+        #chat-input:focus {
+            border-color: #a78bfa;
+        }
+        #chat-send {
+            background-color: #a78bfa;
+            border: none;
+            color: #111827;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Easter Egg: Cracked Text Effect */
+        .cracked {
+            filter: url(#crack-filter);
+        }
+        .shaking {
+            animation: shake 0.2s infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-1px, 1px); }
+            50% { transform: translate(1px, -1px); }
+            75% { transform: translate(1px, 1px); }
+        }
+        
+        .shatter-piece {
+            display: inline-block;
+            animation: shatter 1s forwards;
+        }
+        @keyframes shatter {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { 
+                transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--r, 0)); 
+                opacity: 0; 
+            }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- SVG Filter for Crack Effect -->
+    <svg style="display:none;">
+        <defs>
+            <filter id="crack-filter">
+                <feTurbulence type="fractalNoise" baseFrequency="0.1 0.1" numOctaves="1" result="turbulence"/>
+                <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="0" xChannelSelector="R" yChannelSelector="G" result="displacement"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Custom Cursor Elements -->
+    <div class="custom-cursor-dot"></div>
+    <div class="custom-cursor-outline"></div>
+
+    <!-- Header and Navigation -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-nav">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" id="logo-link" class="text-2xl font-bold text-white tracking-wider relative">
+                <span id="logo-text">Manish Bavne</span>
+            </a>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#about" class="nav-link text-gray-300 hover:text-white transition duration-300">About</a>
+                <a href="#process" class="nav-link text-gray-300 hover:text-white transition duration-300">Process</a>
+                <a href="#work" class="nav-link text-gray-300 hover:text-white transition duration-300">Work</a>
+                <a href="#pricing" class="nav-link text-gray-300 hover:text-white transition duration-300">Pricing</a>
+                <a href="#contact" class="nav-link text-gray-300 hover:text-white transition duration-300">Contact</a>
+            </nav>
+            <a href="#contact" class="hidden md:block bg-violet-500 hover:bg-violet-600 text-white font-semibold py-2 px-5 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300">Hire Me</a>
+            <button id="mobile-menu-button" class="md:hidden text-white focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#about" class="block py-2 text-gray-300 hover:text-white">About</a>
+            <a href="#process" class="block py-2 text-gray-300 hover:text-white">Process</a>
+            <a href="#work" class="block py-2 text-gray-300 hover:text-white">Work</a>
+            <a href="#pricing" class="block py-2 text-gray-300 hover:text-white">Pricing</a>
+            <a href="#contact" class="block py-2 text-gray-300 hover:text-white">Contact</a>
+            <a href="#contact" class="block mt-4 bg-violet-500 hover:bg-violet-600 text-white font-semibold py-2 px-5 rounded-lg text-center">Hire Me</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="relative min-h-screen flex items-center justify-center animated-gradient p-6 overflow-hidden">
+            <div id="hero-canvas-container"></div>
+            <div class="relative z-10 text-center" data-aos="fade-up">
+                <h1 class="text-4xl md:text-7xl font-extrabold text-white leading-tight mb-4">Creative Digital Experiences</h1>
+                <p id="hero-instruction" class="text-lg md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto">Interact with the sparks to power up the button below!</p>
+                <a href="#work" id="hero-button" class="bg-white text-gray-900 font-bold py-3 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all duration-300 inline-block">
+                    View My Work <span id="spark-counter">(0/5)</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- About Section -->
+       <section id="about" class="py-20 md:py-32 bg-gray-900/50">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-16 items-center">
+                    <div data-aos="fade-right" data-aos-duration="1000">
+                        <img src="assets/profile/manish2.png" alt="Manish Bavne Portrait" class="rounded-2xl shadow-2xl w-full h-auto object-cover">
+                    </div>
+                    <div data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">About Me</h2>
+                        <p class="text-gray-400 mb-6 text-lg">My name is Manish Bavne, and I'm a passionate designer and developer who bridges the gap between creativity and technology. I specialize in crafting visually stunning graphics and building high-performance websites that provide seamless user experiences.</p>
+                        <p class="text-gray-400 mb-8 text-lg">With a keen eye for detail and a commitment to modern design principles, I transform complex ideas into elegant, functional solutions. My goal is to help brands tell their story and connect with their audience in a meaningful way.</p>
+                        <a href="assets/resume/MANISH-BAVNE-WEB-DEVELOPER-RESUME (1).docx" download class="inline-block mt-8 bg-violet-500 hover:bg-violet-600 text-white font-semibold py-3 px-6 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300">
+                            Download Resume
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process Section -->
+        <section id="process" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-20" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">My Creative Process</h2>
+                    <p class="text-lg text-gray-400 mt-4 max-w-2xl mx-auto">A structured approach to deliver outstanding results every time.</p>
+                </div>
+                <div id="timeline" class="timeline-container max-w-4xl mx-auto">
+                    <div class="timeline-line"></div>
+                    <div id="timeline-progress" class="timeline-progress"></div>
+                    <!-- Timeline Item 1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3 class="text-2xl font-bold text-violet-400 mb-2">01. Discovery</h3>
+                            <p class="text-gray-400">We start by understanding your vision, goals, and target audience to build a solid foundation for the project.</p>
+                        </div>
+                    </div>
+                    <!-- Timeline Item 2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3 class="text-2xl font-bold text-violet-400 mb-2">02. Strategy & Design</h3>
+                            <p class="text-gray-400">Next, I craft a user-centric design and strategy, creating wireframes and mockups that align with your brand identity.</p>
+                        </div>
+                    </div>
+                    <!-- Timeline Item 3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3 class="text-2xl font-bold text-violet-400 mb-2">03. Development</h3>
+                            <p class="text-gray-400">I bring the designs to life with clean, efficient code, ensuring a responsive and performant experience across all devices.</p>
+                        </div>
+                    </div>
+                    <!-- Timeline Item 4 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3 class="text-2xl font-bold text-violet-400 mb-2">04. Launch & Support</h3>
+                            <p class="text-gray-400">After rigorous testing, we launch your project. I provide ongoing support to ensure everything runs smoothly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work Section -->
+        <section id="work" class="py-20 md:py-32 bg-gray-900/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">My Recent Work</h2>
+                    <p class="text-lg text-gray-400 mt-4 max-w-2xl mx-auto">A selection of projects that I'm proud of.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- === PROJECT ITEM 1 === -->
+                    <!-- To add a new project, copy this entire block and paste it below. -->
+                    <a href="https://e-commerce-site-manish.netlify.app/" target="_blank" rel="noopener noreferrer" class="block" data-aos="fade-up">
+                        <div class="group relative overflow-hidden rounded-2xl shadow-lg">
+                            <img src="assets/projects/cara.png" alt="cara" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 portfolio-overlay opacity-0 group-hover:opacity-100 flex items-center justify-center p-4">
+                                <div class="text-center">
+                                    <h3 class="text-xl font-bold text-white mb-1">E-commerce website</h3>
+                                    <p class="text-gray-300">Web Design</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- === END PROJECT ITEM 1 === -->
+
+                    <!-- === PROJECT ITEM 2 === -->
+                    <a href="https://my-gym-fitness-manish52a.netlify.app/" target="_blank" rel="noopener noreferrer" class="block" data-aos="fade-up" data-aos-delay="200">
+                        <div class="group relative overflow-hidden rounded-2xl shadow-lg">
+                            <img src="assets/projects/myfitness.png" alt="myfitness" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 portfolio-overlay opacity-0 group-hover:opacity-100 flex items-center justify-center p-4">
+                                <div class="text-center">
+                                    <h3 class="text-xl font-bold text-white mb-1">My fitness</h3>
+                                    <p class="text-gray-300">Web Design</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- === END PROJECT ITEM 2 === -->
+
+                    <!-- === PROJECT ITEM 3 === -->
+                    <a href="https://manishbavne.netlify.app/" target="_blank" rel="noopener noreferrer" class="block" data-aos="fade-up" data-aos-delay="400">
+                        <div class="group relative overflow-hidden rounded-2xl shadow-lg">
+                            <img src="assets/projects/manish.png" alt="Project 3" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 portfolio-overlay opacity-0 group-hover:opacity-100 flex items-center justify-center p-4">
+                                <div class="text-center">
+                                    <h3 class="text-xl font-bold text-white mb-1">Manish portfolio</h3>
+                                    <p class="text-gray-300">Web Design</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- === END PROJECT ITEM 3 === -->
+
+                    <!-- === PROJECT ITEM 4 === -->
+                    <a href="https://mono-ai.netlify.app/" target="_blank" rel="noopener noreferrer" class="block" data-aos="fade-up" data-aos-delay="400">
+                        <div class="group relative overflow-hidden rounded-2xl shadow-lg">
+                            <img src="assets/projects/mono.png" alt="Project 3" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 portfolio-overlay opacity-0 group-hover:opacity-100 flex items-center justify-center p-4">
+                                <div class="text-center">
+                                    <h3 class="text-xl font-bold text-white mb-1">Mono Ai</h3>
+                                    <p class="text-gray-300">Web Design</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- === END PROJECT ITEM 4 === -->
+
+                    <!-- === PROJECT ITEM 5 === -->
+                    <a href="https://novafill.netlify.app/" target="_blank" rel="noopener noreferrer" class="block" data-aos="fade-up" data-aos-delay="400">
+                        <div class="group relative overflow-hidden rounded-2xl shadow-lg">
+                            <img src="assets/projects/novamind.png" alt="Project 3" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 portfolio-overlay opacity-0 group-hover:opacity-100 flex items-center justify-center p-4">
+                                <div class="text-center">
+                                    <h3 class="text-xl font-bold text-white mb-1">NovaMind</h3>
+                                    <p class="text-gray-300">Web Design</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- === END PROJECT ITEM 5 === -->
+
+                    <!-- === PROJECT ITEM 6 === -->
+                    <a href="https://shopall123.netlify.app/" target="_blank" rel="noopener noreferrer" class="block" data-aos="fade-up" data-aos-delay="400">
+                        <div class="group relative overflow-hidden rounded-2xl shadow-lg">
+                            <img src="assets/projects/shopall.png" alt="Project 3" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 portfolio-overlay opacity-0 group-hover:opacity-100 flex items-center justify-center p-4">
+                                <div class="text-center">
+                                    <h3 class="text-xl font-bold text-white mb-1">Shopeall</h3>
+                                    <p class="text-gray-300">Web Design</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- === END PROJECT ITEM 6 === -->
+
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">My Packages</h2>
+                    <p class="text-lg text-gray-400 mt-4 max-w-2xl mx-auto">Choose a plan that works for you, or contact me for a custom quote.</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-8 items-start">
+                    <!-- Pricing Card 1 -->
+                    <div class="bg-gray-900/50 p-8 rounded-2xl border border-gray-800" data-aos="fade-up" data-aos-duration="500">
+                        <h3 class="text-2xl font-bold text-white mb-2">Starter</h3>
+                        <p class="text-violet-400 text-4xl font-bold mb-6">$10</p>
+                        <ul class="space-y-4 text-gray-400 mb-8">
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Logo Design / Basic Branding</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>1-Page Website Design</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>2 Revisions</li>
+                        </ul>
+                        <a href="#contact" data-plan="Starter" class="plan-button block w-full text-center bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300">Select Plan</a>
+                    </div>
+                    <!-- Pricing Card 2 (Most Popular) -->
+                    <div class="bg-violet-600/10 p-8 rounded-2xl border-2 border-violet-500 relative transform lg:scale-110" data-aos="fade-up" data-aos-duration="500" data-aos-delay="200">
+                        <span class="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2 bg-violet-500 text-white text-xs font-bold px-4 py-1 rounded-full uppercase">Most Popular</span>
+                        <h3 class="text-2xl font-bold text-white mb-2">Pro</h3>
+                        <p class="text-violet-400 text-4xl font-bold mb-6">$40</p>
+                        <ul class="space-y-4 text-gray-300 mb-8">
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Full Branding Package</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>3-5 Page Website Design</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Responsive Development</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>5 Revisions</li>
+                        </ul>
+                        <a href="#contact" data-plan="Pro" class="plan-button block w-full text-center bg-violet-500 hover:bg-violet-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300">Select Plan</a>
+                    </div>
+                    <!-- Pricing Card 3 -->
+                    <div class="bg-gray-900/50 p-8 rounded-2xl border border-gray-800" data-aos="fade-up" data-aos-duration="500" data-aos-delay="400">
+                        <h3 class="text-2xl font-bold text-white mb-2">Enterprise</h3>
+                        <p class="text-violet-400 text-4xl font-bold mb-6">Let's Talk</p>
+                        <ul class="space-y-4 text-gray-400 mb-8">
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Complex Web Application</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>E-commerce Integration</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Ongoing Support & SEO</li>
+                        </ul>
+                        <a href="#contact" data-plan="Enterprise" class="plan-button block w-full text-center bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300">Custom</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">Let's Build Something Great</h2>
+                    <p class="text-lg text-gray-400 mt-4 max-w-2xl mx-auto">Have a project in mind? Fill out the form below to get started.</p>
+                </div>
+                <div class="max-w-3xl mx-auto">
+                    <form id="contact-form" action="http://localhost:3000/send-email" method="POST" class="space-y-6" data-aos="fade-up" data-aos-delay="200">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <input type="text" name="name" placeholder="Your Name" class="form-input w-full p-4 rounded-lg" required>
+                            <input type="email" name="email" placeholder="Your Email" class="form-input w-full p-4 rounded-lg" required>
+                        </div>
+                         <div class="grid md:grid-cols-2 gap-6">
+                            <input type="text" name="company" placeholder="Company Name (Optional)" class="form-input w-full p-4 rounded-lg">
+                             <div class="select-wrapper">
+                                <select id="service-select" name="service" class="form-select w-full p-4 rounded-lg" required>
+                                    <option value="" disabled selected>Select a Service</option>
+                                    <option value="Starter">Starter Plan</option>
+                                    <option value="Pro">Pro Plan</option>
+                                    <option value="Enterprise">Enterprise / Custom</option>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <textarea name="message" placeholder="Tell me about your project..." rows="6" class="form-input w-full p-4 rounded-lg" required></textarea>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="bg-violet-500 hover:bg-violet-600 text-white font-bold py-3 px-10 rounded-full shadow-lg transform hover:scale-105 transition-all duration-300">
+                                Send Inquiry
+                            </button>
+                        </div>
+                    </form>
+                    <div id="form-status-message" class="hidden mt-6 text-center p-4 bg-gray-800 rounded-lg"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900/50 border-t border-gray-800">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-400">
+            <p>&copy; 2025 Manish Bavne. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="action-button" title="Back to Top">
+        <svg class="w-6 h-6 text-white transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+    </button>
+
+    <!-- AI Chat Buddy -->
+    <div id="chat-buddy-container">
+        <button id="chat-buddy">
+            <img src="assets/mono-icon/mono.png" alt="AI Chat Buddy" class="w-full h-full">
+        </button>
+    </div>
+
+    <!-- AI Chat Overlay -->
+    <div id="chat-overlay">
+        <div id="chat-window">
+            <div id="chat-header">
+                <h3 class="text-xl font-bold text-white">AI Assistant</h3>
+                <button id="close-chat" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <div id="chat-messages">
+                <!-- Messages will be added here -->
+            </div>
+            <div id="chat-input-container">
+                <input type="text" id="chat-input" placeholder="Ask about a project or my skills...">
+                <button id="chat-send">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animate On Scroll Library JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        AOS.init({ once: true, duration: 800, easing: 'ease-in-out' });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Custom Cursor Logic ---
+            const cursorDot = document.querySelector('.custom-cursor-dot');
+            const cursorOutline = document.querySelector('.custom-cursor-outline');
+            window.addEventListener('mousemove', e => {
+                cursorDot.style.left = `${e.clientX}px`;
+                cursorDot.style.top = `${e.clientY}px`;
+                cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
+            });
+            const hoverables = document.querySelectorAll('a, button, [data-project-id]');
+            hoverables.forEach(item => {
+                item.addEventListener('mouseenter', () => cursorOutline.classList.add('link-hover'));
+                item.addEventListener('mouseleave', () => cursorOutline.classList.remove('link-hover'));
+            });
+
+            // --- Interactive 3D Hero Animation ---
+            const container = document.getElementById('hero-canvas-container');
+            if (container) {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+                container.appendChild(renderer.domElement);
+                
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                scene.add(ambientLight);
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(5, 10, 7.5);
+                scene.add(directionalLight);
+
+                const creativeCore = new THREE.Mesh(
+                    new THREE.IcosahedronGeometry(1.2, 1),
+                    new THREE.MeshStandardMaterial({ color: 0xa78bfa, metalness: 0.6, roughness: 0.3, transparent: true, opacity: 0.5 })
+                );
+                scene.add(creativeCore);
+
+                const wireframe = new THREE.Mesh(
+                    new THREE.IcosahedronGeometry(1.2, 1),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.3 })
+                );
+                creativeCore.add(wireframe);
+
+                const sparks = [];
+                const sparkGeometry = new THREE.IcosahedronGeometry(0.08, 0);
+                const sparkMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.5, roughness: 0.5 });
+                
+                for (let i = 0; i < 50; i++) {
+                    const spark = new THREE.Mesh(sparkGeometry, sparkMaterial.clone());
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 2 + Math.random() * 2;
+                    const yPos = (Math.random() - 0.5) * 3;
+                    spark.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
+                    spark.userData = { collected: false };
+                    sparks.push(spark);
+                    scene.add(spark);
+                }
+
+                camera.position.z = 5;
+                const raycaster = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+                let collectedCount = 0;
+                const sparksNeeded = 5;
+                const heroButton = document.getElementById('hero-button');
+                const sparkCounter = document.getElementById('spark-counter');
+                const heroInstruction = document.getElementById('hero-instruction');
+
+                function onMouseMove(event) {
+                    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = - (event.clientY / window.innerHeight) * 2 + 1;
+                }
+                window.addEventListener('mousemove', onMouseMove);
+
+                heroButton.addEventListener('click', (e) => {
+                    if (collectedCount < sparksNeeded) {
+                        e.preventDefault();
+                        heroButton.classList.add('animate-pulse');
+                        setTimeout(() => heroButton.classList.remove('animate-pulse'), 500);
+                    } else {
+                        e.preventDefault(); // Prevent default scroll
+                        launchRocket(document.getElementById('work'));
+                    }
+                });
+
+                const clock = new THREE.Clock();
+                function animate() {
+                    requestAnimationFrame(animate);
+                    const elapsedTime = clock.getElapsedTime();
+
+                    creativeCore.rotation.y = elapsedTime * 0.2;
+                    creativeCore.rotation.x = elapsedTime * 0.1;
+
+                    raycaster.setFromCamera(mouse, camera);
+                    const intersects = raycaster.intersectObjects(sparks);
+
+                    sparks.forEach(spark => {
+                        if (!spark.userData.collected) {
+                            spark.rotation.y += 0.01;
+                            spark.rotation.x += 0.01;
+                        }
+                    });
+
+                    if (intersects.length > 0) {
+                        const intersectedSpark = intersects[0].object;
+                        if (!intersectedSpark.userData.collected && collectedCount < sparksNeeded) {
+                            intersectedSpark.userData.collected = true;
+                            collectedCount++;
+                            sparkCounter.textContent = `(${collectedCount}/${sparksNeeded})`;
+                            
+                            const targetPosition = new THREE.Vector3(0, 0, 0);
+                            const startPosition = intersectedSpark.position.clone();
+                            let t = 0;
+                            function collectAnimation() {
+                                t += 0.05;
+                                intersectedSpark.position.lerpVectors(startPosition, targetPosition, t);
+                                if (t < 1) requestAnimationFrame(collectAnimation);
+                                else intersectedSpark.visible = false;
+                            }
+                            collectAnimation();
+
+                            if (collectedCount >= sparksNeeded) {
+                                heroButton.classList.add('energized');
+                                sparkCounter.textContent = `(Ready!)`;
+                                heroInstruction.textContent = "Button Energized! Click to Launch.";
+                            }
+                        }
+                    }
+
+                    camera.position.x += (mouse.x * 2 - camera.position.x) * 0.02;
+                    camera.position.y += (mouse.y * 2 - camera.position.y) * 0.02;
+                    camera.lookAt(scene.position);
+
+                    renderer.render(scene, camera);
+                }
+                animate();
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                });
+
+                function launchRocket(targetElement, direction = 'down') {
+                    const rocket = document.createElement('div');
+                    const startRect = (direction === 'down' ? heroButton : document.getElementById('back-to-top')).getBoundingClientRect();
+                    
+                    rocket.style.position = 'fixed';
+                    rocket.style.left = `${startRect.left + startRect.width / 2}px`;
+                    rocket.style.top = `${startRect.top + startRect.height / 2}px`;
+                    rocket.style.width = '10px';
+                    rocket.style.height = '30px';
+                    rocket.style.backgroundColor = '#a78bfa';
+                    rocket.style.borderRadius = direction === 'down' ? '50% 50% 0 0' : '0 0 50% 50%';
+                    rocket.style.boxShadow = '0 0 15px 5px #a78bfa';
+                    rocket.style.zIndex = '10000';
+                    document.body.appendChild(rocket);
+
+                    const targetY = targetElement.offsetTop + (direction === 'down' ? 100 : 0);
+                    
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+
+                    function animateRocket() {
+                        const currentY = parseFloat(rocket.style.top);
+                        const distance = direction === 'down' ? targetY - currentY : currentY - targetY;
+
+                        if (distance > 10) {
+                            rocket.style.top = `${currentY + (direction === 'down' ? 15 : -15)}px`;
+                            requestAnimationFrame(animateRocket);
+                        } else {
+                            rocket.remove();
+                            for (let i = 0; i < 30; i++) {
+                                const particle = document.createElement('div');
+                                particle.style.position = 'fixed';
+                                particle.style.left = rocket.style.left;
+                                particle.style.top = `${targetY}px`;
+                                particle.style.width = `${Math.random() * 5 + 2}px`;
+                                particle.style.height = particle.style.width;
+                                particle.style.backgroundColor = `hsl(${Math.random() * 60 + 240}, 100%, 70%)`;
+                                particle.style.borderRadius = '50%';
+                                particle.style.zIndex = '10000';
+                                document.body.appendChild(particle);
+
+                                const angle = Math.random() * Math.PI * 2;
+                                const dist = Math.random() * 100 + 50;
+                                const duration = Math.random() * 1000 + 500;
+
+                                particle.animate([
+                                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                                    { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px) scale(0)`, opacity: 0 }
+                                ], {
+                                    duration: duration,
+                                    easing: 'ease-out'
+                                }).onfinish = () => particle.remove();
+                            }
+                        }
+                    }
+                    animateRocket();
+                }
+                window.launchRocket = launchRocket;
+            }
+
+
+            // --- Mobile Menu ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+            // --- Nav Link Highlighting ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+            function updateActiveLink() {
+                let currentSectionId = '';
+                sections.forEach(section => {
+                    if (window.scrollY >= section.offsetTop - 100) {
+                        currentSectionId = section.id;
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.hash === `#${currentSectionId}`);
+                });
+            }
+            
+
+            // --- Pricing Plan Button Logic ---
+            const planButtons = document.querySelectorAll('.plan-button');
+            const serviceSelect = document.getElementById('service-select');
+            planButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const plan = e.target.dataset.plan;
+                    if (plan && serviceSelect) {
+                        serviceSelect.value = plan;
+                    }
+                });
+            });
+
+            // --- Contact Form Submission ---
+            const form = document.getElementById('contact-form');
+            const statusMessage = document.getElementById('form-status-message');
+            async function handleSubmit(event) {
+                event.preventDefault();
+                const form = event.target;
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+                try {
+                    const response = await fetch(form.action, {
+                        method: form.method,
+                        body: JSON.stringify(data),
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        }
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        statusMessage.textContent = result.message;
+                        statusMessage.className = 'block mt-6 text-center p-4 bg-green-900/50 text-green-300 rounded-lg';
+                        form.reset();
+                        form.style.display = 'none';
+                    } else {
+                        statusMessage.textContent = result.message || "Oops! There was a problem.";
+                        statusMessage.className = 'block mt-6 text-center p-4 bg-red-900/50 text-red-300 rounded-lg';
+                    }
+                } catch (error) {
+                    statusMessage.textContent = "Oops! There was a problem submitting your form.";
+                    statusMessage.className = 'block mt-6 text-center p-4 bg-red-900/50 text-red-300 rounded-lg';
+                }
+            }
+            form.addEventListener("submit", handleSubmit);
+
+            // --- Timeline Scroll & Back to Top Button Logic ---
+            const timeline = document.getElementById('timeline');
+            const timelineProgress = document.getElementById('timeline-progress');
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            const backToTopButton = document.getElementById('back-to-top');
+
+            function handleScroll() {
+                const scrollY = window.scrollY;
+                
+                if (scrollY > window.innerHeight) {
+                    backToTopButton.classList.add('visible');
+                } else {
+                    backToTopButton.classList.remove('visible');
+                }
+
+                if (timeline) {
+                    const timelineRect = timeline.getBoundingClientRect();
+                    if (timelineRect.top < window.innerHeight && timelineRect.bottom > 0) {
+                        const progress = ((window.innerHeight - timelineRect.top) / timeline.offsetHeight) * 100;
+                        timelineProgress.style.height = `${Math.min(100, Math.max(0, progress))}%`;
+                    }
+                    timelineItems.forEach(item => {
+                        const itemRect = item.getBoundingClientRect();
+                        if (itemRect.top < window.innerHeight * 0.75) {
+                            item.classList.add('active');
+                        } else {
+                            item.classList.remove('active');
+                        }
+                    });
+                }
+                
+                updateActiveLink();
+            }
+
+            window.addEventListener('scroll', handleScroll);
+            
+            backToTopButton.addEventListener('click', () => {
+                window.launchRocket(document.getElementById('hero'), 'up');
+            });
+
+            handleScroll();
+
+            // --- AI Chat Buddy Logic ---
+            const chatBuddy = document.getElementById('chat-buddy');
+            const chatOverlay = document.getElementById('chat-overlay');
+            const closeChatButton = document.getElementById('close-chat');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendButton = document.getElementById('chat-send');
+            const chatMessages = document.getElementById('chat-messages');
+            
+            chatBuddy.addEventListener('click', () => chatOverlay.classList.add('visible'));
+            closeChatButton.addEventListener('click', () => chatOverlay.classList.remove('visible'));
+
+            function getAIResponse(prompt) {
+                const lowerCasePrompt = prompt.toLowerCase();
+                let response = "I'm not sure how to answer that. Manish is best reached through the contact form for detailed questions. Can I help with anything else, like his skills or pricing?";
+
+                if (lowerCasePrompt.includes('hello') || lowerCasePrompt.includes('hi')) {
+                    response = "Hello there! How can I help you learn more about Manish's design and development services today?";
+                } else if (lowerCasePrompt.includes('price') || lowerCasePrompt.includes('cost') || lowerCasePrompt.includes('how much')) {
+                    response = "Manish has a few standard packages listed in the 'Pricing' section. For a detailed quote on a custom project, the best way is to fill out the contact form with your project details!";
+                } else if (lowerCasePrompt.includes('skill') || lowerCasePrompt.includes('services') || lowerCasePrompt.includes('what do you do')) {
+                    response = "Manish specializes in Web Design, Graphic Design, and Branding. He loves creating beautiful, interactive websites with smooth animations, just like this one!";
+                } else if (lowerCasePrompt.includes('process') || lowerCasePrompt.includes('workflow')) {
+                    response = "Great question! Manish follows a structured 4-step process: Discovery, Strategy & Design, Development, and Launch. You can see a cool animated timeline of it in the 'My Process' section of the site.";
+                } else if (lowerCasePrompt.includes('contact') || lowerCasePrompt.includes('hire') || lowerCasePrompt.includes('talk to')) {
+                    response = "Awesome! The best way to get in touch with Manish for a project is by filling out the contact form on this page. He'll get back to you as soon as possible.";
+                } else if (lowerCasePrompt.includes('thank')) {
+                    response = "You're welcome! Is there anything else I can help you with?";
+                }
+
+                setTimeout(() => {
+                    addMessage(response, 'ai-message');
+                }, 500); // Simulate thinking time
+            }
+
+            function addMessage(text, type) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('chat-message', type);
+                messageElement.textContent = text;
+                chatMessages.appendChild(messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function handleSend() {
+                const message = chatInput.value.trim();
+                if (message) {
+                    addMessage(message, 'user-message');
+                    chatInput.value = '';
+                    getAIResponse(message);
+                }
+            }
+
+            chatSendButton.addEventListener('click', handleSend);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleSend();
+                }
+            });
+
+            // Initial AI message
+            addMessage("Hi there! I'm Manish's AI assistant. Feel free to ask me about his skills, projects, or how he can help you. For a formal quote, please use the contact form.", 'ai-message');
+        
+            // --- Easter Egg Logic ---
+            const logoLink = document.getElementById('logo-link');
+            const logoText = document.getElementById('logo-text');
+            const originalText = logoText.textContent;
+            let clickCount = 0;
+            let isShattered = false;
+            const crackFilter = document.querySelector('#crack-filter feDisplacementMap');
+
+            logoLink.addEventListener('click', (e) => {
+                e.preventDefault(); 
+
+                if (window.scrollY < 50 && !isShattered) {
+                    clickCount++;
+
+                    if (clickCount < 5) {
+                        logoText.classList.add('cracked');
+                        crackFilter.setAttribute('scale', clickCount * 2);
+                        logoText.classList.add('shaking');
+                        setTimeout(() => logoText.classList.remove('shaking'), 200);
+                    } else if (clickCount === 5) {
+                        isShattered = true;
+                        logoText.classList.remove('cracked');
+                        const letters = originalText.split('');
+                        logoText.innerHTML = ''; 
+
+                        letters.forEach(letter => {
+                            const piece = document.createElement('span');
+                            piece.textContent = letter;
+                            if (letter.trim() === '') { piece.style.width = '0.5em'; } // Handle spaces
+                            piece.classList.add('shatter-piece');
+                            piece.style.setProperty('--tx', `${(Math.random() - 0.5) * 200}px`);
+                            piece.style.setProperty('--ty', `${(Math.random() - 0.5) * 200}px`);
+                            piece.style.setProperty('--r', `${(Math.random() - 0.5) * 360}deg`);
+                            logoText.appendChild(piece);
+                        });
+
+                        setTimeout(() => {
+                            logoText.innerHTML = ''; 
+                            let i = 0;
+                            const rebuildInterval = setInterval(() => {
+                                if (i < originalText.length) {
+                                    logoText.textContent += originalText[i];
+                                    i++;
+                                } else {
+                                    clearInterval(rebuildInterval);
+                                    isShattered = false;
+                                    clickCount = 0; 
+                                }
+                            }, 100); 
+                        }, 2000); 
+                    }
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    clickCount = 0;
+                    logoText.classList.remove('cracked');
+                    crackFilter.setAttribute('scale', 0);
+                }
+            });
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    clickCount = 0;
+                    logoText.classList.remove('cracked');
+                    crackFilter.setAttribute('scale', 0);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
